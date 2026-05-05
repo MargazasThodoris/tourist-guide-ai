@@ -1,0 +1,83 @@
+version: "3.8"
+
+# ============================================================
+# Tourist RAG Agent – Local Development Stack
+# ============================================================
+# Starts:
+#   - OpenSearch (single-node, with kNN plugin)
+#   - OpenSearch Dashboards (for browsing indexed documents)
+#   - PHP-FPM + Nginx (serves public/index.php as REST API)
+#
+# Usage:
+#   docker compose up -d
+#   docker compose exec app php scripts/setup_index.php
+#   docker compose exec app php scripts/ingest_documents.php
+#   docker compose exec app php scripts/chat.php
+#
+# API available at: http://localhost:8080
+
+services:
+
+  # ── OpenSearch ────────────────────────────────────────────
+  opensearch:
+    image: opensearchproject/opensearch:2.13.0
+    container_name: tourist-opensearch
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true          # Fine for local dev
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\\|yellow\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  # ── OpenSearch Dashboards ─────────────────────────────────
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:2.13.0
+    container_name: tourist-dashboards
+    ports:
+      - "5601:5601"
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  # ── PHP Application ───────────────────────────────────────
+  app:
+    image: php:8.3-cli
+    container_name: tourist-app
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    environment:
+      OPENSEARCH_HOST: opensearch
+      OPENSEARCH_PORT: 9200
+      OPENSEARCH_SCHEME: http
+      OPENSEARCH_USERNAME: ""
+      OPENSEARCH_PASSWORD: ""
+      OPENSEARCH_INDEX: tourist_documents
+    env_file:
+      - .env
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    command: >
+      sh -c "
+        apt-get update -q && apt-get install -qy unzip curl &&
+        curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer &&
+        composer install --no-interaction &&
+        php -S 0.0.0.0:8080 -t public/
+      "
+    ports:
+      - "8080:8080"
+
+volumes:
+  opensearch-data:

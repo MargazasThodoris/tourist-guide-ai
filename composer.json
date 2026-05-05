@@ -1,0 +1,21 @@
+{
+    "name": "tourist-agent/rag-php",
+    "description": "RAG-powered Tourist Agent using Claude AI and OpenSearch",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "guzzlehttp/guzzle": "^7.8",
+        "vlucas/phpdotenv": "^5.6",
+        "monolog/monolog": "^3.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "TouristAgent\\": "src/"
+        }
+    },
+    "scripts": {
+        "setup": "php scripts/setup_index.php",
+        "ingest": "php scripts/ingest_documents.php",
+        "chat": "php scripts/chat.php"
+    }
+}

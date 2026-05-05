@@ -1,0 +1,36 @@
+# Tourist destinations to crawl
+# One per line — lines starting with # are ignored
+
+# Europe
+Paris
+Barcelona
+Rome
+Amsterdam
+Prague
+Lisbon
+Vienna
+Athens
+Istanbul
+Dubrovnik
+
+# Asia
+Tokyo
+Bangkok
+Bali
+Singapore
+Kyoto
+Hong Kong
+Seoul
+Hanoi
+
+# Americas
+New York City
+San Francisco
+Cancun
+Buenos Aires
+Rio de Janeiro
+
+# Middle East & Africa
+Dubai
+Marrakech
+Cairo
