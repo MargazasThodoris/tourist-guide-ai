@@ -1,4 +1,4 @@
-# 🌍 Tourist RAG Agent
+# 🌍 Tourist Guide RAG Agent
 ### PHP · Claude AI · OpenSearch
 
 A production-ready **Retrieval-Augmented Generation (RAG)** system for a tourist agent, built with:
